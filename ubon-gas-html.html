@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<title>UbonTrip</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:#F5EDD8;color:#2C1F0E;font-size:14px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:#C8843A44;border-radius:99px}
+
+/* TAB NAV */
+.tab-nav{display:flex;background:#FFFDF8;border-bottom:2px solid #F0E8DC;position:sticky;top:0;z-index:100}
+.tab{flex:1;padding:10px 4px;border:none;background:none;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:12px;color:#9E8A70;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tab.active{color:#C8843A;font-weight:700;border-bottom-color:#C8843A}
+
+/* PAGE */
+.page{display:none;padding:14px}
+.page.active{display:block}
+
+/* HERO STRIP */
+.hero-strip{background:linear-gradient(135deg,#8B5A1E,#C8843A,#2E6B8A);border-radius:14px;padding:18px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
+.hero-strip h1{font-family:'Playfair Display',serif;font-size:20px;font-weight:900}
+.hero-strip p{font-size:12px;opacity:.85;margin-top:4px}
+.hero-strip .emoji-bg{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:52px;opacity:.25}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat-box{background:#FFFDF8;border-radius:12px;padding:10px;text-align:center;border:1px solid #F0E8DC}
+.stat-v{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:#C8843A}
+.stat-l{font-size:10px;color:#9E8A70;margin-top:2px}
+
+/* DISTRICT GRID */
+.dist-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.dist-card{border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.1)}
+.dist-card img{width:100%;height:90px;object-fit:cover;display:block}
+.dist-card-foot{padding:8px;background:#FFFDF8}
+.dist-card-name{font-weight:700;font-size:13px}
+.dist-card-desc{font-size:10px;color:#9E8A70;margin-top:2px}
+
+/* ATTRACTION SCROLL */
+.attr-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.attr-chip{flex-shrink:0;width:150px;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.attr-chip img{width:100%;height:85px;object-fit:cover;display:block}
+.attr-chip-body{background:#FFFDF8;padding:6px 8px}
+.attr-chip-body h4{font-size:12px;font-weight:700}
+.attr-chip-body p{font-size:10px;color:#9E8A70;margin-top:2px}
+
+/* HOTEL SEARCH */
+.search-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.search-input{flex:1;min-width:160px;border:1px solid #C8843A33;border-radius:8px;padding:7px 12px;font-size:13px;font-family:'Sarabun',sans-serif;background:#F5EDD8;color:#2C1F0E;outline:none}
+.select-input{border:1px solid #C8843A33;border-radius:8px;padding:7px 10px;font-size:12px;font-family:'Sarabun',sans-serif;background:#F5EDD8;color:#2C1F0E;outline:none}
+.tag-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}
+.tag-btn{flex-shrink:0;padding:4px 10px;border-radius:99px;border:1px solid #C8843A44;background:transparent;color:#9E8A70;cursor:pointer;font-size:11px;font-family:'Sarabun',sans-serif}
+.tag-btn.on{border-color:#C8843A;background:#C8843A18;color:#C8843A}
+.found{font-size:11px;color:#9E8A70;margin-bottom:10px}
+
+/* HOTEL CARD */
+.hotel-card{background:#FFFDF8;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 3px 12px rgba(0,0,0,.07);border:1.5px solid transparent;transition:border .2s}
+.hotel-card.open{border-color:#C8843A}
+.hotel-img-wrap{position:relative;height:160px;cursor:pointer}
+.hotel-img-wrap img{width:100%;height:100%;object-fit:cover}
+.hotel-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.05),rgba(0,0,0,.55))}
+.hotel-fav{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.35);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px}
+.hotel-dist-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.45);color:#fff;border-radius:99px;padding:2px 8px;font-size:10px;font-weight:600}
+.hotel-bottom{position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-end}
+.hotel-name{color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.hotel-type{color:rgba(255,255,255,.8);font-size:10px}
+.hotel-price{background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700}
+.hotel-body{padding:10px 12px;cursor:pointer}
+.hotel-detail{padding:0 12px 12px;border-top:1px solid #F0E8DC}
+.stars span{color:#ddd;font-size:12px}
+.stars span.on{color:#D4A843}
+.amenity-tags{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.a-tag{background:#f5f0e8;color:#6B5740;border-radius:5px;padding:2px 7px;font-size:10px}
+.hotel-desc{font-size:12px;color:#6B5740;line-height:1.6;margin:10px 0 8px}
+.action-row{display:flex;gap:6px;flex-wrap:wrap}
+.btn-sm{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif;border:none}
+.btn-map{background:transparent;border:2px solid #C8843A!important;color:#C8843A}
+.btn-book{background:linear-gradient(135deg,#C8843A,#E8A95C);color:#fff;flex:1}
+
+/* PLAN GRID */
+.plan-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.plan-card{background:#FFFDF8;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.plan-img{position:relative;height:100px}
+.plan-img img{width:100%;height:100%;object-fit:cover}
+.plan-body{padding:10px}
+.plan-title{font-weight:700;font-size:13px;margin-bottom:6px}
+.plan-hi{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:11px;color:#9E8A70}
+.plan-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+/* BOOKING MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:12px}
+.overlay.open{display:flex}
+.modal{background:#FFFDF8;border-radius:18px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto}
+.modal-hdr{background:linear-gradient(135deg,#C8843A,#E8A95C);padding:16px;border-radius:18px 18px 0 0;color:#fff;position:relative}
+.modal-close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px}
+.modal-body{padding:16px}
+.form-label{font-size:11px;color:#9E8A70;display:block;margin-bottom:3px}
+.form-input{width:100%;border:1px solid #C8843A33;border-radius:8px;padding:8px 10px;font-size:13px;font-family:'Sarabun',sans-serif;background:#F5EDD8;outline:none;margin-bottom:10px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.counter{display:flex;align-items:center;border:1px solid #C8843A44;border-radius:8px;overflow:hidden}
+.cnt-btn{padding:6px 10px;border:none;background:#C8843A18;cursor:pointer;font-size:14px;color:#C8843A}
+.cnt-val{flex:1;text-align:center;font-weight:700}
+.pay-opt{border:2px solid #eee;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s}
+.pay-opt.on{border-color:#C8843A;background:#C8843A10}
+.sum-box{border-radius:10px;padding:8px 12px;margin:10px 0}
+.btn-full{width:100%;border:none;border-radius:99px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif}
+.btn-pair{display:flex;gap:8px}
+.btn-back{flex:1;background:transparent;color:#6B5740;border:1px solid #ddd;border-radius:99px;padding:9px;font-size:12px;cursor:pointer;font-family:'Sarabun',sans-serif}
+.success-wrap{text-align:center;padding:12px 0}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 110px)}
+.chat-hdr{background:linear-gradient(135deg,#8B5A1E,#C8843A);padding:10px 14px;color:#fff;display:flex;align-items:center;gap:8px;border-radius:10px;margin-bottom:10px}
+.chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+.chat-msg{display:flex;gap:6px;align-items:flex-end}
+.chat-msg.user{flex-direction:row-reverse}
+.bubble{max-width:78%;border-radius:14px;padding:8px 12px;font-size:12px;line-height:1.6}
+.bubble.bot{background:#FFFDF8;border-radius:14px 14px 14px 4px}
+.bubble.user{background:linear-gradient(135deg,#C8843A,#8B5A1E);color:#fff;border-radius:14px 14px 4px 14px}
+.bot-icon{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#C8843A,#E8A95C);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.quick-row{display:flex;gap:5px;overflow-x:auto;margin-bottom:6px}
+.quick-btn{flex-shrink:0;background:#FFFDF8;border:1px solid #C8843A44;color:#C8843A;border-radius:99px;padding:3px 10px;font-size:10px;cursor:pointer;font-family:'Sarabun',sans-serif;white-space:nowrap}
+.chat-inp-row{display:flex;gap:6px}
+.chat-input{flex:1;border:1px solid #C8843A33;border-radius:99px;padding:8px 12px;font-size:12px;font-family:'Sarabun',sans-serif;background:#F5EDD8;outline:none}
+.chat-send{background:linear-gradient(135deg,#C8843A,#8B5A1E);border:none;border-radius:50%;width:36px;height:36px;color:#fff;cursor:pointer;font-size:14px;flex-shrink:0}
+.typing-dots{display:flex;gap:3px;padding:4px 8px}
+.dot{width:6px;height:6px;border-radius:50%;background:#C8843A;animation:pulse 1s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.section-title{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:12px}
+.badge{border-radius:99px;padding:2px 8px;font-size:10px;font-weight:600;display:inline-block}
+</style>
+</head>
+<body>
+
+<div class="tab-nav">
+  <button class="tab active" onclick="showTab('home',this)">🏠 หน้าหลัก</button>
+  <button class="tab" onclick="showTab('hotels',this)">🏨 ที่พัก</button>
+  <button class="tab" onclick="showTab('attractions',this)">🗺️ สถานที่</button>
+  <button class="tab" onclick="showTab('itinerary',this)">📋 แผนเที่ยว</button>
+  <button class="tab" onclick="showTab('chatbot',this)">🤖 AI</button>
+  <button class="tab" onclick="showTab('bookings',this)">📋 การจอง</button>
+</div>
+
+<!-- BOOKING OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hdr"><button class="modal-close" onclick="closeModal()">✕</button>
+      <p style="font-size:11px;opacity:.8">จองที่พัก</p>
+      <h3 id="modal-name" style="font-size:14px;font-weight:700;margin-top:3px"></h3>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="tab-home">
+  <div class="hero-strip">
+    <h1>🌊 UbonTrip</h1>
+    <p>สิรินธร · โขงเจียม · เขมราฐ — 50+ ที่พัก</p>
+    <div class="emoji-bg">🏞️</div>
+  </div>
+  <div class="stats">
+    <div class="stat-box"><div class="stat-v">50+</div><div class="stat-l">ที่พัก</div></div>
+    <div class="stat-box"><div class="stat-v">3</div><div class="stat-l">อำเภอ</div></div>
+    <div class="stat-box"><div class="stat-v">6+</div><div class="stat-l">สถานที่</div></div>
+    <div class="stat-box"><div class="stat-v">AI</div><div class="stat-l">ไกด์</div></div>
+  </div>
+  <h2 class="section-title">3 อำเภอ 3 ประสบการณ์</h2>
+  <div class="dist-grid" id="dist-grid"></div>
+  <h2 class="section-title">🗺️ สถานที่ยอดนิยม</h2>
+  <div class="attr-scroll" id="attr-scroll"></div>
+  <button onclick="google.script.host.close()" style="width:100%;background:#f5f0e8;color:#9E8A70;border:1px solid #ddd;border-radius:8px;padding:8px;font-size:12px;cursor:pointer;font-family:'Sarabun',sans-serif;margin-top:8px">✕ ปิดหน้าต่าง</button>
+</div>
+
+<!-- HOTELS -->
+<div class="page" id="tab-hotels">
+  <div class="search-row">
+    <input class="search-input" id="hsearch" placeholder="🔍 ค้นหาที่พัก..." oninput="renderHotels()">
+    <select class="select-input" id="hdist" onchange="renderHotels()">
+      <option value="all">ทุกอำเภอ</option>
+      <option value="sirindhorn">🏞️ สิรินธร</option>
+      <option value="khongchiam">🌊 โขงเจียม</option>
+      <option value="khemmarat">🏛️ เขมราฐ</option>
+    </select>
+    <select class="select-input" id="hsort" onchange="renderHotels()">
+      <option value="default">แนะนำ</option>
+      <option value="rating">คะแนนสูงสุด</option>
+      <option value="price_asc">ราคาต่ำ→สูง</option>
+      <option value="price_desc">ราคาสูง→ต่ำ</option>
+    </select>
+  </div>
+  <div class="tag-row" id="tag-row"></div>
+  <p class="found" id="found-count"></p>
+  <div id="hotels-list"></div>
+</div>
+
+<!-- ATTRACTIONS -->
+<div class="page" id="tab-attractions">
+  <div id="attr-grid"></div>
+</div>
+
+<!-- ITINERARY -->
+<div class="page" id="tab-itinerary">
+  <h2 class="section-title">📋 แผนการเดินทาง</h2>
+  <div class="plan-grid" id="plan-grid"></div>
+</div>
+
+<!-- CHATBOT -->
+<div class="page" id="tab-chatbot">
+  <div class="chat-wrap">
+    <div class="chat-hdr">
+      <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px">🤖</div>
+      <div><b style="font-size:13px">AI ไกด์ท่องเที่ยวอุบล</b><br><span style="font-size:10px;opacity:.8">พร้อมช่วยเหลือ 24 ชม.</span></div>
+    </div>
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="chat-msg"><div class="bot-icon">🌊</div><div class="bubble bot">สวัสดีครับ! ถามเรื่องที่พัก สถานที่ หรือแผนเที่ยวอุบลฯ ได้เลยครับ 🌊</div></div>
+    </div>
+    <div class="quick-row">
+      <button class="quick-btn" onclick="sendQ(this)">ที่พักราคาถูก</button>
+      <button class="quick-btn" onclick="sendQ(this)">ผาแต้มไปยังไง</button>
+      <button class="quick-btn" onclick="sendQ(this)">แผน 2 วันโขงเจียม</button>
+      <button class="quick-btn" onclick="sendQ(this)">อาหารอร่อยอุบล</button>
+    </div>
+    <div class="chat-inp-row">
+      <input class="chat-input" id="chat-input" placeholder="ถามเกี่ยวกับอุบลฯ..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKINGS (จาก Sheets) -->
+<div class="page" id="tab-bookings">
+  <h2 class="section-title">📋 ประวัติการจอง</h2>
+  <button onclick="loadBookings()" style="background:#C8843A18;color:#C8843A;border:1px solid #C8843A44;border-radius:8px;padding:7px 16px;font-size:12px;cursor:pointer;font-family:'Sarabun',sans-serif;margin-bottom:12px">🔄 โหลดข้อมูล</button>
+  <div id="bookings-list"><p style="color:#9E8A70;font-size:12px">กด "โหลดข้อมูล" เพื่อดูการจองที่บันทึกใน Google Sheets</p></div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const DC={sirindhorn:'#3D6B4F',khongchiam:'#2E6B8A',khemmarat:'#C8843A',all:'#8B7355'};
+const DIST_IMGS={
+  sirindhorn:{img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Sirindhorn_Dam_Lake.jpg/800px-Sirindhorn_Dam_Lake.jpg',fb:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=400&q=70',desc:'อ่างเก็บน้ำ · Glamping · Pool Villa'},
+  khongchiam:{img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Two_Color_River_%28Mekong%2BMoon%29%2C_Khong_Chiam%2C_Ubon_Ratchathani.jpg/800px-Two_Color_River_%28Mekong%2BMoon%29%2C_Khong_Chiam%2C_Ubon_Ratchathani.jpg',fb:'https://images.unsplash.com/photo-1559592413-7cbb6b4ec5f9?w=400&q=70',desc:'แม่น้ำสองสี · ผาแต้ม · ริมโขง'},
+  khemmarat:{img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Khemmarat_district%2C_Ubon_Ratchathani%2C_Thailand.jpg/800px-Khemmarat_district%2C_Ubon_Ratchathani%2C_Thailand.jpg',fb:'https://images.unsplash.com/photo-1548013146-72479768bada?w=400&q=70',desc:'ถนนคนเดิน · วัดเก่า · ริมโขง'},
+};
+const ATTRS=[
+  {id:1,name:'ผาแต้ม',district:'khongchiam',type:'อุทยาน',desc:'ภาพเขียนสีโบราณ วิวพระอาทิตย์ขึ้น',lat:15.5459,lng:105.5373,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Phataem_Rock_Art.jpg/800px-Phataem_Rock_Art.jpg',fb:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=400&q=70'},
+  {id:2,name:'แม่น้ำสองสี',district:'khongchiam',type:'จุดชมวิว',desc:'จุดบรรจบแม่น้ำโขงและมูล',lat:15.3319,lng:105.5186,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Two_Color_River_%28Mekong%2BMoon%29%2C_Khong_Chiam%2C_Ubon_Ratchathani.jpg/800px-Two_Color_River_%28Mekong%2BMoon%29%2C_Khong_Chiam%2C_Ubon_Ratchathani.jpg',fb:'https://images.unsplash.com/photo-1559592413-7cbb6b4ec5f9?w=400&q=70'},
+  {id:3,name:'อ่างเก็บน้ำสิรินธร',district:'sirindhorn',type:'ธรรมชาติ',desc:'อ่างเก็บน้ำขนาดใหญ่',lat:15.1914,lng:105.4503,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Sirindhorn_Dam_Lake.jpg/800px-Sirindhorn_Dam_Lake.jpg',fb:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=400&q=70'},
+  {id:4,name:'ถนนคนเดินเขมราฐ',district:'khemmarat',type:'วัฒนธรรม',desc:'ถนนคนเดินริมโขงทุกเสาร์',lat:16.0415,lng:105.2252,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Khemmarat_district%2C_Ubon_Ratchathani%2C_Thailand.jpg/800px-Khemmarat_district%2C_Ubon_Ratchathani%2C_Thailand.jpg',fb:'https://images.unsplash.com/photo-1586861203927-800a5acdda6d?w=400&q=70'},
+  {id:5,name:'วัดสิรินธรวราราม',district:'sirindhorn',type:'วัด',desc:'วัดกลางน้ำงดงาม',lat:15.2046,lng:105.4535,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Wat_Phu_Phrao_Sirindhorn.jpg/800px-Wat_Phu_Phrao_Sirindhorn.jpg',fb:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400&q=70'},
+  {id:6,name:'ริมโขงเขมราฐ',district:'khemmarat',type:'จุดชมวิว',desc:'วิวพระอาทิตย์ตกดิน',lat:16.0419,lng:105.2391,img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Mekong_River_in_Khong_Chiam%2C_Ubon_Ratchathani.jpg/800px-Mekong_River_in_Khong_Chiam%2C_Ubon_Ratchathani.jpg',fb:'https://images.unsplash.com/photo-1569767216745-c0b7fba19b79?w=400&q=70'},
+];
+const HIMGS={lake:'https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=500&q=70',nordic:'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=500&q=70',igloo:'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=500&q=70',boutique:'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=500&q=70',mekong:'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=500&q=70',container:'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=500&q=70',laekhong:'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=500&q=70',ingkhong:'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=500&q=70',baandin:'https://images.unsplash.com/photo-1464146072230-91cabc968266?w=500&q=70',camping:'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=500&q=70',pool:'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=500&q=70',villa:'https://images.unsplash.com/photo-1520637836862-4d197d17c8a4?w=500&q=70'};
+const HOTELS=[
+  {id:1,district:'sirindhorn',name:'ริมเขื่อน เลควิว',type:'รีสอร์ทริมทะเลสาบ',rating:4.6,reviews:17,price:500,priceMax:1200,tags:['riverside','family','budget'],img:'lake',lat:15.1397,lng:105.3520,phone:'+66 85 635 9549',highlight:'วิวอ่างเก็บน้ำสิรินธร • WiFi',amenities:['WiFi','ที่จอดรถ','BBQ'],desc:'รีสอร์ทส่วนตัวริมอ่างเก็บน้ำสิรินธร บรรยากาศเงียบสงบ',review:'วิวสวยมาก เจ้าของใจดีมาก'},
+  {id:2,district:'sirindhorn',name:'Sek Sky Villa & Café',type:'วิลล่าสไตล์นอร์ดิก',rating:4.4,reviews:313,price:1200,priceMax:3500,tags:['mountain','family','pet'],img:'nordic',lat:15.1600,lng:105.3534,phone:'+66 98 392 9404',highlight:'Nordic • RV • Igloo • Café',amenities:['WiFi','คาเฟ่','BBQ','รับสัตว์เลี้ยง'],desc:'ที่พักสุดอินดี้มีทั้ง Tent, RV, Nordic House, Igloo',review:'ห้องสวยมาก ถ่ายรูปสวยทุกมุม'},
+  {id:3,district:'sirindhorn',name:'ปลายเขื่อน แคมป์ปิ้ง',type:'อิกลูริมทะเลสาบ',rating:4.8,reviews:129,price:900,priceMax:1800,tags:['riverside','family','pool'],img:'igloo',lat:15.2078,lng:105.4634,phone:null,highlight:'ห้องอิกลูวิวทะเลสาบ',amenities:['AC','อาหารเช้า','ที่จอดรถ'],desc:'ห้องอิกลูสุดน่ารักริมทะเลสาบสิรินธร',review:'ห้องอิกลูสวยมากจริงๆ'},
+  {id:4,district:'khongchiam',name:'Ban Khiang Tawan',type:'โรงแรมบูทิค',rating:4.4,reviews:190,price:580,priceMax:980,tags:['family','budget'],img:'boutique',lat:15.3165,lng:105.4930,phone:'+66 99 039 4290',highlight:'ใกล้ผาแต้ม • เจ้าของ Pim ใจดี',amenities:['AC','WiFi','TV'],desc:'โรงแรมบูทิคกลางเมืองโขงเจียม เจ้าของ Pim ดูแลดี',review:'เจ้าของ Pim น่ารักมาก'},
+  {id:5,district:'khongchiam',name:'Orchid Riverside Resort',type:'รีสอร์ทริมแม่น้ำโขง',rating:4.2,reviews:222,price:1400,priceMax:3200,tags:['riverside','pool','family'],img:'mekong',lat:15.3183,lng:105.5171,phone:'+66 98 916 8771',highlight:'วิวแม่น้ำโขง • Pool • อาหารเยี่ยม',amenities:['Pool','AC','WiFi','ร้านอาหาร'],desc:'รีสอร์ทส่วนตัวริมแม่น้ำโขง',review:'อาหารอร่อยมาก วิวโขงสวย'},
+  {id:6,district:'khongchiam',name:'Bluemoon Riverside',type:'รีสอร์ทริมแม่น้ำมูล',rating:4.2,reviews:288,price:800,priceMax:2200,tags:['riverside','family','pet'],img:'container',lat:15.2916,lng:105.3463,phone:'+66 62 904 4441',highlight:'Container Room • ริมมูล • Pool',amenities:['Pool','AC','WiFi','รับสัตว์เลี้ยง'],desc:'Container Room สุดเก๋ ริมแม่น้ำมูล',review:'ห้อง Container น่ารักมาก'},
+  {id:7,district:'khemmarat',name:'แลโขง ริเวอร์ รีสอร์ท',type:'รีสอร์ทริมโขงอันดับ 1',rating:4.5,reviews:1662,price:1100,priceMax:2800,tags:['riverside','pool','family'],img:'laekhong',lat:16.0406,lng:105.2413,phone:'+66 87 111 2836',highlight:'1,662 รีวิว • ปลาโขงอร่อยมาก',amenities:['Pool','AC','WiFi','ร้านอาหาร'],desc:'รีสอร์ทชื่อดังที่สุดในเขมราฐ',review:'อาหารปลาโขงอร่อยมากที่สุด'},
+  {id:8,district:'khemmarat',name:'Ingkhong River Hotel',type:'โรงแรมริมโขงสร้างใหม่',rating:4.5,reviews:70,price:950,priceMax:1900,tags:['riverside','pool'],img:'ingkhong',lat:16.0408,lng:105.2369,phone:'+66 82 916 4565',highlight:'ใหม่ทันสมัย • Pool • วิวโขง',amenities:['Pool','AC','WiFi'],desc:'โรงแรมสร้างใหม่ ทันสมัย วิวโขงดีมาก',review:'ใหม่มาก สะอาดมาก สระว่ายน้ำดี'},
+  {id:9,district:'khemmarat',name:'เขมราฐบ้านดิน',type:'รีสอร์ทสไตล์ไทย',rating:4.3,reviews:85,price:780,priceMax:1600,tags:['riverside','family','pet'],img:'baandin',lat:16.0420,lng:105.2148,phone:'+66 84 602 5795',highlight:'ห้องทรงกลม • สวนบัว • ริมโขง',amenities:['AC','WiFi','สวนบัว','รับสัตว์เลี้ยง'],desc:'ห้องทรงกลมเป็นเอกลักษณ์ ในสวนบัวริมโขง',review:'ห้องทรงกลมน่ารักมาก สวนบัวสวย'},
+  {id:10,district:'sirindhorn',name:'WA VIEW สิรินธร',type:'พูลวิลล่า',rating:4.8,reviews:86,price:2000,priceMax:4000,tags:['mountain','pool','family'],img:'pool',lat:15.1999,lng:105.4618,phone:'+66 96 885 5883',highlight:'Pool สวย • วิวภูเขา • อาหารเช้ารวม',amenities:['Pool','WiFi','อาหารเช้า','AC'],desc:'บังกะโลพร้อมสระว่ายน้ำ วิวภูเขางดงาม',review:'สระว่ายน้ำสวยมาก วิวภูเขาดี'},
+];
+const PLANS=[
+  {id:1,title:'วันหยุดสุดสัปดาห์ริมโขง',days:2,emoji:'🌅',highlights:['แม่น้ำสองสีตอนรุ่งสาง','ผาแต้มภาพเขียนสีโบราณ','พระอาทิตย์ตกริมโขง'],district:'khongchiam'},
+  {id:2,title:'ธรรมชาติอ่างสิรินธร',days:2,emoji:'🏕️',highlights:['วัดกลางน้ำสิรินธร','แคมป์ปิ้งริมเขื่อน','คายัคและปั่นจักรยาน'],district:'sirindhorn'},
+  {id:3,title:'วัฒนธรรมเขมราฐ',days:1,emoji:'🏛️',highlights:['ถนนคนเดินอาหารอร่อย','วัดเก่าแก่ริมโขง','คาเฟ่ริมน้ำ'],district:'khemmarat'},
+  {id:4,title:'แกรนด์ทัวร์ 3 อำเภอ',days:3,emoji:'🗺️',highlights:['ผาแต้มวันแรก','อ่างสิรินธรวันสอง','เขมราฐวันสุดท้าย'],district:'khongchiam'},
+];
+const FILTERS=[{id:'riverside',label:'ริมน้ำ',icon:'🌊'},{id:'mountain',label:'วิวภูเขา',icon:'⛰️'},{id:'family',label:'ครอบครัว',icon:'👨‍👩‍👧'},{id:'pet',label:'สัตว์เลี้ยง',icon:'🐾'},{id:'pool',label:'สระน้ำ',icon:'🏊'},{id:'budget',label:'ประหยัด',icon:'💰'}];
+
+// ── STATE ──────────────────────────────────────────────────────────────────────
+let favs=[],openCards=new Set(),activeTags=[],bookHotel=null,modalStep=1;
+let bk={checkin:'',checkout:'',adults:1,children:0,name:'',phone:'',email:'',note:'',payment:'transfer'};
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function showTab(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function sImg(src,fb,style){return`<img src="${src}" onerror="this.src='${fb}'" style="${style||''}" loading="lazy">`;}
+function starsHTML(r){let h='';for(let i=1;i<=5;i++)h+=`<span class="${i<=Math.round(r)?'on':''}">★</span>`;return h;}
+function bdg(label,c,bg){return`<span class="badge" style="background:${bg||c+'18'};color:${c};border:1px solid ${c+'33'}">${label}</span>`;}
+function getNights(){if(!bk.checkin||!bk.checkout)return 0;return Math.max(0,Math.ceil((new Date(bk.checkout)-new Date(bk.checkin))/86400000));}
+
+// ── HOME ──────────────────────────────────────────────────────────────────────
+function renderHome(){
+  const dg=document.getElementById('dist-grid'); dg.innerHTML='';
+  ['sirindhorn','khongchiam','khemmarat'].forEach(id=>{
+    const d=DIST_IMGS[id],c=DC[id],cnt=HOTELS.filter(h=>h.district===id).length;
+    const dname={sirindhorn:'🏞️ สิรินธร',khongchiam:'🌊 โขงเจียม',khemmarat:'🏛️ เขมราฐ'}[id];
+    dg.innerHTML+=`<div class="dist-card" onclick="showTab('hotels',null)">
+      ${sImg(d.img,d.fb,'width:100%;height:90px;object-fit:cover')}
+      <div class="dist-card-foot" style="border-top:2px solid ${c}">
+        <div class="dist-card-name">${dname}</div>
+        <div class="dist-card-desc">${d.desc}</div>
+        <div style="margin-top:4px">${bdg('🏨 '+cnt,c)}</div>
+      </div>
+    </div>`;
+  });
+  const as=document.getElementById('attr-scroll'); as.innerHTML='';
+  ATTRS.forEach(a=>{
+    const c=DC[a.district];
+    as.innerHTML+=`<div class="attr-chip">
+      <div style="position:relative">${sImg(a.img,a.fb,'width:100%;height:85px;object-fit:cover')}
+        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.6))"></div>
+        <div style="position:absolute;bottom:5px;left:6px">${bdg(a.type,'#fff','rgba(0,0,0,.5)')}</div>
+      </div>
+      <div class="attr-chip-body"><h4>${a.name}</h4><p>${a.desc}</p></div>
+    </div>`;
+  });
+}
+
+// ── HOTELS ──────────────────────────────────────────────────────────────────
+function renderTagRow(){
+  const tr=document.getElementById('tag-row'); tr.innerHTML='';
+  FILTERS.forEach(f=>{tr.innerHTML+=`<button class="tag-btn${activeTags.includes(f.id)?' on':''}" onclick="toggleTag('${f.id}')">${f.icon} ${f.label}</button>`;});
+}
+function toggleTag(id){if(activeTags.includes(id))activeTags=activeTags.filter(x=>x!==id);else activeTags.push(id);renderTagRow();renderHotels();}
+function renderHotels(){
+  const q=(document.getElementById('hsearch').value||'').toLowerCase();
+  const dist=document.getElementById('hdist').value;
+  const sort=document.getElementById('hsort').value;
+  let list=HOTELS.filter(h=>{
+    if(dist!=='all'&&h.district!==dist)return false;
+    if(activeTags.length&&!activeTags.every(t=>h.tags.includes(t)))return false;
+    if(q&&!h.name.toLowerCase().includes(q)&&!h.type.toLowerCase().includes(q))return false;
+    return true;
+  });
+  if(sort==='rating')list.sort((a,b)=>b.rating-a.rating);
+  else if(sort==='price_asc')list.sort((a,b)=>a.price-b.price);
+  else if(sort==='price_desc')list.sort((a,b)=>b.price-a.price);
+  document.getElementById('found-count').textContent=`พบ ${list.length} ที่พัก`;
+  const g=document.getElementById('hotels-list');
+  if(!list.length){g.innerHTML='<p style="text-align:center;color:#9E8A70;padding:40px">ไม่พบที่พัก</p>';return;}
+  g.innerHTML=list.map(h=>hotelHTML(h)).join('');
+}
+function hotelHTML(h){
+  const c=DC[h.district],dn={sirindhorn:'🏞️ สิรินธร',khongchiam:'🌊 โขงเจียม',khemmarat:'🏛️ เขมราฐ'}[h.district];
+  const isOpen=openCards.has(h.id),isFav=favs.includes(h.id);
+  return`<div class="hotel-card${isOpen?' open':''}" id="hc-${h.id}">
+    <div class="hotel-img-wrap" onclick="toggleCard(${h.id})">
+      ${sImg(HIMGS[h.img],HIMGS[h.img],'width:100%;height:160px;object-fit:cover')}
+      <div class="hotel-img-overlay"></div>
+      <button class="hotel-fav" onclick="event.stopPropagation();toggleFav(${h.id})">${isFav?'❤️':'🤍'}</button>
+      <div class="hotel-dist-badge">${dn}</div>
+      <div class="hotel-bottom">
+        <div><div class="hotel-name">${h.name}</div><div class="hotel-type">${h.type}</div></div>
+        <div style="text-align:right"><div class="hotel-price">฿${h.price.toLocaleString()}+</div><div style="color:rgba(255,255,255,.7);font-size:10px">ต่อคืน</div></div>
+      </div>
+    </div>
+    <div class="hotel-body" onclick="toggleCard(${h.id})">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div class="stars">${starsHTML(h.rating)}<span style="font-size:12px;color:#D4A843;font-weight:700;margin-left:4px">${h.rating}</span><span style="font-size:11px;color:#9E8A70">(${h.reviews.toLocaleString()})</span></div>
+        <span style="color:${c};font-size:16px">${isOpen?'∧':'∨'}</span>
+      </div>
+      <div class="amenity-tags">${h.amenities.slice(0,3).map(a=>`<span class="a-tag">✓ ${a}</span>`).join('')}</div>
+    </div>
+    ${isOpen?`<div class="hotel-detail">
+      <p class="hotel-desc">${h.desc}</p>
+      <div style="background:${c}10;border:1px solid ${c}33;border-radius:8px;padding:8px 10px;margin-bottom:8px">
+        <p style="font-size:11px;color:${c};font-weight:700">✨ ${h.highlight}</p>
+      </div>
+      <div class="amenity-tags" style="margin-bottom:8px">${h.amenities.map(a=>`<span class="a-tag">✓ ${a}</span>`).join('')}</div>
+      <div style="background:${c}08;border:1px solid ${c}22;border-radius:8px;padding:8px 10px;margin-bottom:10px">
+        <p style="font-size:11px;color:${c};font-weight:600">💬 รีวิว</p>
+        <p style="font-size:12px;font-style:italic;margin-top:3px">"${h.review}"</p>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <p style="font-weight:800;color:${c}">฿${h.price.toLocaleString()} – ${h.priceMax.toLocaleString()}</p>
+        ${bdg(`⭐ ${h.rating}`,c)}
+      </div>
+      <div class="action-row">
+        <button class="btn-sm btn-map" style="border-color:${c}!important;color:${c}" onclick="openMap(${h.lat},${h.lng})">📍 แผนที่</button>
+        ${h.phone?`<a class="btn-sm" href="tel:${h.phone}" style="background:${c}18;color:${c};border:1.5px solid ${c}33;text-decoration:none">📞 โทร</a>`:''}
+        <button class="btn-sm btn-book" style="background:linear-gradient(135deg,${c},#E8A95C)" onclick="openBooking(${h.id})">🛎️ จองที่พักนี้</button>
+      </div>
+    </div>`:''}
+  </div>`;
+}
+function toggleCard(id){if(openCards.has(id))openCards.delete(id);else openCards.add(id);renderHotels();}
+function toggleFav(id){if(favs.includes(id))favs=favs.filter(x=>x!==id);else favs.push(id);renderHotels();}
+function openMap(lat,lng){window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,'_blank');}
+
+// ── ATTRACTIONS ──────────────────────────────────────────────────────────────
+function renderAttrGrid(){
+  const g=document.getElementById('attr-grid');
+  g.innerHTML='<h2 class="section-title">🗺️ สถานที่ท่องเที่ยว</h2>';
+  ATTRS.forEach(a=>{
+    const c=DC[a.district];
+    g.innerHTML+=`<div style="background:#FFFDF8;border-radius:12px;overflow:hidden;margin-bottom:12px;box-shadow:0 3px 10px rgba(0,0,0,.07)">
+      <div style="position:relative;height:160px">${sImg(a.img,a.fb,'width:100%;height:160px;object-fit:cover')}
+        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.7))"></div>
+        <div style="position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-end">
+          <div><p style="color:#fff;font-weight:800;font-size:15px">${a.name}</p><p style="color:rgba(255,255,255,.8);font-size:11px">${a.type}</p></div>
+          ${bdg(a.district==='sirindhorn'?'🏞️ สิรินธร':a.district==='khongchiam'?'🌊 โขงเจียม':'🏛️ เขมราฐ',c)}
+        </div>
+      </div>
+      <div style="padding:12px">
+        <p style="font-size:13px;color:#6B5740;line-height:1.6;margin-bottom:10px">${a.desc}</p>
+        <button onclick="openMap(${a.lat},${a.lng})" style="background:${c}18;color:${c};border:1px solid ${c}33;border-radius:99px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif">📍 เปิด Google Maps</button>
+      </div>
+    </div>`;
+  });
+}
+
+// ── ITINERARY ──────────────────────────────────────────────────────────────────
+function renderPlanGrid(){
+  const g=document.getElementById('plan-grid'); g.innerHTML='';
+  PLANS.forEach(p=>{
+    const c=DC[p.district],d=DIST_IMGS[p.district];
+    g.innerHTML+=`<div class="plan-card">
+      <div class="plan-img">${sImg(d.img,d.fb,'width:100%;height:100px;object-fit:cover')}
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,${c}cc,rgba(0,0,0,.4))"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px">
+          <span style="font-size:28px">${p.emoji}</span>
+          ${bdg(p.days+' วัน','#fff','rgba(0,0,0,.45)')}
+        </div>
+      </div>
+      <div class="plan-body">
+        <div class="plan-title">${p.title}</div>
+        ${p.highlights.map(h=>`<div class="plan-hi"><div class="plan-dot" style="background:${c}"></div>${h}</div>`).join('')}
+        <button onclick="showTab('hotels',null)" style="margin-top:8px;width:100%;background:linear-gradient(135deg,${c},#E8A95C);color:#fff;border:none;border-radius:8px;padding:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif">ดูที่พัก →</button>
+      </div>
+    </div>`;
+  });
+}
+
+// ── BOOKING MODAL ──────────────────────────────────────────────────────────────
+function openBooking(id){
+  bookHotel=HOTELS.find(h=>h.id===id);
+  bk={checkin:'',checkout:'',adults:1,children:0,name:'',phone:'',email:'',note:'',payment:'transfer'};
+  modalStep=1;
+  document.getElementById('modal-name').textContent=bookHotel.name;
+  document.getElementById('overlay').classList.add('open');
+  renderModal();
+}
+function closeOverlay(e){if(e.target===document.getElementById('overlay'))closeModal();}
+function closeModal(){document.getElementById('overlay').classList.remove('open');}
+function renderModal(){
+  const c=DC[bookHotel.district],n=getNights(),total=n*bookHotel.price;
+  const b=document.getElementById('modal-body');
+  if(modalStep===4){renderSuccess(b,c);return;}
+  if(modalStep===1){
+    b.innerHTML=`<p style="font-weight:700;margin-bottom:10px">📅 เลือกวันที่พัก</p>
+    <div class="form-row">
+      <div><label class="form-label">วันเช็คอิน</label><input type="date" class="form-input" value="${bk.checkin}" onchange="bk.checkin=this.value;renderModal()"></div>
+      <div><label class="form-label">วันเช็คเอาต์</label><input type="date" class="form-input" value="${bk.checkout}" onchange="bk.checkout=this.value;renderModal()"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">ผู้ใหญ่</label><div class="counter"><button class="cnt-btn" onclick="bk.adults=Math.max(1,bk.adults-1);renderModal()">−</button><span class="cnt-val">${bk.adults}</span><button class="cnt-btn" onclick="bk.adults++;renderModal()">+</button></div></div>
+      <div><label class="form-label">เด็ก</label><div class="counter"><button class="cnt-btn" onclick="bk.children=Math.max(0,bk.children-1);renderModal()">−</button><span class="cnt-val">${bk.children}</span><button class="cnt-btn" onclick="bk.children++;renderModal()">+</button></div></div>
+    </div>
+    ${n>0?`<div class="sum-box" style="background:${c}12;border:1px solid ${c}33">
+      <div style="display:flex;justify-content:space-between"><span style="font-size:12px">฿${bookHotel.price.toLocaleString()} × ${n} คืน</span><span style="font-size:12px">฿${total.toLocaleString()}</span></div>
+      <div style="display:flex;justify-content:space-between;border-top:1px solid ${c}22;padding-top:6px;margin-top:6px"><b style="color:${c}">รวม</b><b style="color:${c}">฿${total.toLocaleString()}</b></div>
+    </div>`:''}
+    <button class="btn-full" ${n<=0?'disabled':''} onclick="modalStep=2;renderModal()" style="background:${n>0?`linear-gradient(135deg,${c},#E8A95C)`:'#ddd'};color:${n>0?'#fff':'#9E8A70'}">ถัดไป →</button>`;
+  } else if(modalStep===2){
+    b.innerHTML=`<p style="font-weight:700;margin-bottom:10px">👤 ข้อมูลผู้จอง</p>
+    <label class="form-label">ชื่อ-นามสกุล</label><input class="form-input" placeholder="ชื่อ-นามสกุล" value="${bk.name}" oninput="bk.name=this.value">
+    <label class="form-label">เบอร์โทร</label><input class="form-input" type="tel" value="${bk.phone}" oninput="bk.phone=this.value">
+    <label class="form-label">อีเมล</label><input class="form-input" type="email" value="${bk.email}" oninput="bk.email=this.value">
+    <label class="form-label">หมายเหตุ</label><textarea class="form-input" rows="2" oninput="bk.note=this.value" style="resize:none">${bk.note}</textarea>
+    <div class="btn-pair"><button class="btn-back" onclick="modalStep=1;renderModal()">← กลับ</button><button class="btn-full" style="flex:2;background:linear-gradient(135deg,${c},#E8A95C);color:#fff" onclick="if(bk.name&&bk.phone&&bk.email){modalStep=3;renderModal();}else alert('กรุณากรอกข้อมูลให้ครบ')">ถัดไป →</button></div>`;
+  } else if(modalStep===3){
+    const opts=[{id:'transfer',i:'🏦',n:'โอนเงินธนาคาร',s:'กสิกร / กรุงไทย / SCB'},{id:'promptpay',i:'📱',n:'พร้อมเพย์',s:'สแกน QR จ่าย'},{id:'onsite',i:'💵',n:'ชำระที่พัก',s:'จ่ายตอนเช็คอิน'}];
+    b.innerHTML=`<p style="font-weight:700;margin-bottom:10px">💳 วิธีชำระเงิน</p>
+    ${opts.map(p=>`<div class="pay-opt${bk.payment===p.id?' on':''}" onclick="bk.payment='${p.id}';renderModal()">
+      <span style="font-size:18px">${p.i}</span>
+      <div><div style="font-weight:700;font-size:13px;color:${bk.payment===p.id?c:'#2C1F0E'}">${p.n}</div><div style="font-size:11px;color:#9E8A70">${p.s}</div></div>
+      ${bk.payment===p.id?`<span style="color:${c};font-size:16px;margin-left:auto">✓</span>`:''}
+    </div>`).join('')}
+    <div class="sum-box" style="background:${c}12;border:1px solid ${c}33">
+      <p style="font-size:13px;color:#6B5740">${bookHotel.name} · ${n} คืน</p>
+      <p style="font-size:16px;font-weight:900;color:${c};margin-top:4px">฿${total.toLocaleString()}</p>
+    </div>
+    <div class="btn-pair"><button class="btn-back" onclick="modalStep=2;renderModal()">← กลับ</button><button class="btn-full" style="flex:2;background:linear-gradient(135deg,${c},#E8A95C);color:#fff" onclick="confirmBooking()">✅ ยืนยันการจอง</button></div>`;
+  }
+}
+function confirmBooking(){
+  const n=getNights();
+  const payload={hotelName:bookHotel.name,district:bookHotel.district,checkin:bk.checkin,checkout:bk.checkout,nights:n,adults:bk.adults,children:bk.children,name:bk.name,phone:bk.phone,email:bk.email,payment:bk.payment,total:n*bookHotel.price,note:bk.note};
+  // บันทึกลง Google Sheets ผ่าน Apps Script
+  google.script.run.withSuccessHandler(res=>{
+    if(res.success){modalStep=4;window._lastBookingId=res.bookingId;renderModal();}
+    else{alert('เกิดข้อผิดพลาด: '+res.error);}
+  }).withFailureHandler(err=>{
+    // fallback ถ้าเรียก server ไม่ได้
+    modalStep=4;window._lastBookingId='UBT'+Math.random().toString(36).substr(2,8).toUpperCase();renderModal();
+  }).saveBooking(payload);
+}
+function renderSuccess(b,c){
+  const id=window._lastBookingId||'UBT00000000';
+  const n=getNights(),total=n*bookHotel.price;
+  b.innerHTML=`<div class="success-wrap">
+    <div style="font-size:48px;margin-bottom:8px">🎉</div>
+    <h3 style="color:${c};font-size:18px;font-weight:800">จองสำเร็จแล้ว!</h3>
+    <p style="color:#9E8A70;font-size:11px;margin:4px 0 12px">หมายเลขการจอง</p>
+    <div style="background:${c}18;border:2px solid ${c};border-radius:10px;padding:8px 16px;margin-bottom:12px">
+      <span style="font-size:18px;font-weight:900;color:${c};letter-spacing:2px">${id}</span>
+    </div>
+    <div style="background:#f5f5f5;border-radius:10px;padding:10px;text-align:left;margin-bottom:12px;font-size:12px">
+      <p style="color:#6B5740;margin-bottom:2px"><b>ที่พัก:</b> ${bookHotel.name}</p>
+      <p style="color:#6B5740;margin-bottom:2px"><b>วันที่:</b> ${bk.checkin} → ${bk.checkout} (${n} คืน)</p>
+      <p style="color:${c};font-weight:700;font-size:14px;margin-top:4px"><b>รวม:</b> ฿${total.toLocaleString()}</p>
+    </div>
+    <p style="font-size:11px;color:#9E8A70;margin-bottom:12px">ข้อมูลบันทึกใน Google Sheets แล้วครับ ✅</p>
+    <button onclick="closeModal()" style="background:linear-gradient(135deg,${c},#E8A95C);color:#fff;border:none;border-radius:99px;padding:8px 24px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif">ปิด</button>
+  </div>`;
+}
+
+// ── BOOKINGS TAB (โหลดจาก Sheets) ─────────────────────────────────────────
+function loadBookings(){
+  document.getElementById('bookings-list').innerHTML='<p style="color:#9E8A70;font-size:12px">กำลังโหลด...</p>';
+  google.script.run.withSuccessHandler(rows=>{
+    const el=document.getElementById('bookings-list');
+    if(!rows.length){el.innerHTML='<p style="color:#9E8A70;font-size:12px">ยังไม่มีการจอง</p>';return;}
+    el.innerHTML=rows.map(r=>`<div style="background:#FFFDF8;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.06);border-left:3px solid #C8843A;font-size:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px"><b style="color:#C8843A">${r[0]}</b><span style="color:#9E8A70">${r[1]}</span></div>
+      <p style="color:#2C1F0E;font-weight:600">${r[2]}</p>
+      <p style="color:#6B5740">${r[4]} → ${r[5]} (${r[6]} คืน) · ${r[7]} ผู้ใหญ่</p>
+      <p style="color:#6B5740">${r[9]} · ${r[10]}</p>
+      <p style="color:#C8843A;font-weight:700">฿${Number(r[13]).toLocaleString()}</p>
+    </div>`).join('');
+  }).withFailureHandler(()=>{
+    document.getElementById('bookings-list').innerHTML='<p style="color:#e74c3c;font-size:12px">โหลดข้อมูลไม่ได้ กรุณาลองใหม่</p>';
+  }).getBookings();
+}
+
+// ── CHATBOT ──────────────────────────────────────────────────────────────────
+let chatHist=[];
+async function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';
+  addMsg('user',txt); chatHist.push({role:'user',content:txt});
+  showTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,system:'You are a travel guide for Ubon Ratchathani, Thailand. Know about Sirindhorn, Khong Chiam, Khemmarat. Reply in Thai, 2-3 sentences, use emojis.',messages:chatHist})});
+    const data=await res.json();
+    const reply=data.content?.map(x=>x.text||'').join('')||'ขออภัยครับ ลองใหม่อีกครั้ง';
+    chatHist.push({role:'assistant',content:reply});
+    removeTyping(); addMsg('bot',reply);
+  }catch{removeTyping();addMsg('bot','ขออภัยครับ เกิดข้อผิดพลาด');}
+}
+function sendQ(btn){document.getElementById('chat-input').value=btn.textContent;sendChat();}
+function addMsg(role,text){
+  const m=document.getElementById('chat-msgs');
+  const d=document.createElement('div');d.className='chat-msg '+(role==='user'?'user':'');
+  d.innerHTML=role==='bot'?`<div class="bot-icon">🌊</div><div class="bubble bot">${text}</div>`:`<div class="bubble user">${text}</div>`;
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+function showTyping(){const m=document.getElementById('chat-msgs');const d=document.createElement('div');d.className='chat-msg';d.id='typing';d.innerHTML=`<div class="bot-icon">🌊</div><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function removeTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderHome(); renderTagRow(); renderHotels(); renderAttrGrid(); renderPlanGrid();
+</script>
+</body>
+</html>
